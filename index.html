@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <!-- X（Twitter）で大きな画像付きリンクカードを表示する設定 -->
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://vivant-challenge.pages.dev/">
+<meta property="og:title" content="別班になろう ― 極秘自衛官人生スロット ―">
+<meta property="og:description" content="別班になれる確率はわずか0.3%（330人に1人）。12年間のスロット育成で自衛隊11階級の頂点を目指せ！">
+<meta property="og:image" content="https://vivant-challenge.pages.dev/ogp.png">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>別班になろう ― 極秘自衛官人生スロット ―</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-bg: #0f172a;
+      --border-dim: #1e293b;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --crimson: #dc2626;
+      --cyber: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #03050a;
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-num {
+      font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+    }
+
+    /* スマホ縦画面フレーム */
+    #app-frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #162238 0%, #070b14 65%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    /* 背景グリッド装飾 */
+    .tactical-grid {
+      background-image:
+        linear-gradient(to right, rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* タイトルロゴの金属光沢 */
+    .title-gold {
+      background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 45%, #d97706 85%, #92400e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(245, 158, 11, 0.45));
+    }
+
+    /* リールレアリティ別スタイル */
+    .reel-box {
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reel-box.spinning {
+      animation: reelPulse 0.15s infinite alternate;
+    }
+
+    @keyframes reelPulse {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.01); }
+    }
+
+    .rarity-gray {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+
+    .rarity-blue {
+      background: linear-gradient(145deg, #172554, #0f172a);
+      border-color: #3b82f6;
+      color: #60a5fa;
+      box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .rarity-green {
+      background: linear-gradient(145deg, #064e3b, #0f172a);
+      border-color: #10b981;
+      color: #34d399;
+      box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .rarity-red {
+      background: linear-gradient(145deg, #7f1d1d, #1e1b18);
+      border-color: #ef4444;
+      color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4), inset 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .rarity-gold {
+      background: linear-gradient(145deg, #78350f, #451a03);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.6), inset 0 0 18px rgba(251, 191, 36, 0.5);
+      animation: goldShimmer 1.5s infinite alternate;
+    }
+
+    .rarity-rainbow {
+      background: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899);
+      background-size: 300% 300%;
+      border-color: #ffffff;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.85);
+      animation: rainbowShift 1.2s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      from { box-shadow: 0 0 10px rgba(251, 191, 36, 0.4), inset 0 0 12px rgba(251, 191, 36, 0.3); }
+      to { box-shadow: 0 0 22px rgba(251, 191, 36, 0.85), inset 0 0 20px rgba(251, 191, 36, 0.6); }
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 金・虹の最終スロー停止演出（溜め・発光拡大） */
+    .reel-slow-dramatic {
+      transform: scale(1.06);
+      z-index: 20;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.95), inset 0 0 20px rgba(255, 255, 255, 0.65) !important;
+      animation: dramaticPulse 0.18s infinite alternate !important;
+    }
+
+    @keyframes dramaticPulse {
+      from { transform: scale(1.03); filter: brightness(1.05); }
+      to { transform: scale(1.09); filter: brightness(1.35); }
+    }
+
+    /* プチュン（ブラックアウト→フリーズ→復活）演出 */
+    #puchun-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: all;
+    }
+    #puchun-overlay.hidden {
+      display: none;
+    }
+    #puchun-overlay.revive {
+      animation: puchunRevive 0.55s ease-out forwards;
+    }
+    @keyframes puchunRevive {
+      0%   { background: #000; opacity: 1; }
+      18%  { background: #fff; opacity: 1; }
+      45%  { background: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899); opacity: 0.9; }
+      100% { background: #fff; opacity: 0; }
+    }
+    #puchun-text {
+      opacity: 0;
+      font-weight: 900;
+      font-size: 2.4rem;
+      letter-spacing: 0.15em;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 36px rgba(236, 72, 153, 0.8);
+    }
+    #puchun-overlay.revive #puchun-text {
+      animation: popIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+    /* フリーズ中に止まって見せる弱いリール */
+    .reel-frozen {
+      animation: none !important;
+      filter: grayscale(0.6) brightness(0.7);
+    }
+
+    /* スピンボタン */
+    .spin-orb {
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 65%, #450a0a 100%);
+      border: 4px solid #fbbf24;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5), inset 0 2px 8px rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .spin-orb:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+    .spin-orb:disabled {
+      filter: grayscale(0.7) brightness(0.6);
+      cursor: not-allowed;
+    }
+
+    /* RUSHモード背景エフェクト */
+    .rush-active-bg {
+      background: radial-gradient(circle at 50% 25%, #451a03 0%, #1c0a00 45%, #070b14 90%) !important;
+    }
+
+    /* カットイン・全画面オーバーレイアニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+
+    @keyframes slideSlash {
+      0% { transform: translateX(-100%) skewX(-12deg); opacity: 0; }
+      20% { transform: translateX(0) skewX(-12deg); opacity: 1; }
+      80% { transform: translateX(0) skewX(-12deg); opacity: 1; }
+      100% { transform: translateX(100%) skewX(-12deg); opacity: 0; }
+    }
+    .animate-cutin {
+      animation: slideSlash 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ランク色 */
+    .rank-G { color: #94a3b8; }
+    .rank-F { color: #60a5fa; }
+    .rank-E { color: #34d399; }
+    .rank-D { color: #a3e635; }
+    .rank-C { color: #facc15; }
+    .rank-B { color: #fb923c; }
+    .rank-A { color: #f87171; }
+    .rank-S { color: #f472b6; text-shadow: 0 0 8px rgba(244, 114, 182, 0.7); }
+
+    /* 別班特別カード枠 */
+    .beppan-card-glow {
+      background: linear-gradient(160deg, #1c1917 0%, #291d0a 45%, #090d16 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.45), inset 0 0 20px rgba(245, 158, 11, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-frame" class="tactical-grid">
+
+    <!-- ==================== 1. タイトル・初期設定画面 ==================== -->
+    <section id="screen-title" class="flex-1 flex flex-col justify-between p-5">
+      <div class="text-center mt-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wider mb-2">
+          <span>TOP SECRET // JGSDF</span>
+          <span>同期自衛官 41,000人</span>
+        </div>
+        <h1 class="text-4xl font-black tracking-tight title-gold leading-tight">
+          別班になろう
+        </h1>
+        <p class="text-xs text-slate-300 font-bold tracking-widest mt-1">
+          ― 極秘自衛官人生スロット ―
+        </p>
+        <p class="text-[11px] text-amber-400/90 mt-2">
+          極秘任務「別班」に選抜されるのは約0.1%（約1,000人に1人）
+        </p>
+      </div>
+
+      <!-- 設定フォーム -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-4 space-y-4 shadow-xl backdrop-blur-sm">
+        <!-- 隊員名 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">
+            隊員氏名 <span class="text-[10px] text-slate-400 font-normal">（空欄時はランダム自動生成）</span>
+          </label>
+          <input id="input-name" type="text" maxlength="12" placeholder="例：乃木 憂助"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
+        </div>
+
+        <!-- 初期兵科 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">初期兵科（職種）を選択</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-branch-intel" onclick="selectBranch('intel')"
+              class="branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-blue-600 border-blue-400 text-white shadow-lg shadow-blue-900/40">
+              🕵️ 情報・諜報科
+            </button>
+            <button type="button" id="btn-branch-combat" onclick="selectBranch('combat')"
+              class="branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-750">
+              🎖️ 戦闘・特戦科
+            </button>
+          </div>
+        </div>
+
+        <!-- 専門分野 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">専門分野（初期補正＋得意傾向）</label>
+          <div id="specialty-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- スタートボタン -->
+        <button type="button" onclick="startGame()"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-black text-base tracking-wider shadow-lg shadow-red-950/70 border border-amber-300/40 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>任官する</span>
+          <span id="title-attempt-badge" class="text-xs font-bold bg-black/35 px-2.5 py-0.5 rounded-full">1回目の人生</span>
+        </button>
+      </div>
+
+      <!-- 下部ステータス＆ルールボタン -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-3 gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 text-center">
+          <div>
+            <div class="text-[10px] text-slate-400">挑戦回数</div>
+            <div id="stat-plays" class="font-num text-sm font-bold text-white">0回</div>
+          </div>
+          <div class="border-x border-slate-800">
+            <div class="text-[10px] text-slate-400">これまでの最高</div>
+            <div id="stat-best-rank" class="font-num text-sm font-bold text-amber-400">---位</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">別班到達</div>
+            <div id="stat-beppan-count" class="font-num text-sm font-bold text-emerald-400">0回</div>
+          </div>
+        </div>
+
+        <button type="button" onclick="openModal('modal-rules')"
+          class="w-full py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 font-bold transition">
+          📋 確率と出典・全11階級一覧を確認
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. メイン育成画面（1〜12年目） ==================== -->
+    <section id="screen-play" class="hidden flex-1 flex flex-col justify-between p-4 relative">
+      <!-- ヘッダー情報 -->
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="play-year-label" class="text-2xl font-black text-white tracking-tight">1年目</span>
+              <span id="play-rank-badge" class="px-2 py-0.5 rounded text-[11px] font-black bg-slate-800 border border-slate-600 text-amber-300">
+                1等陸士・2等陸士
+              </span>
+            </div>
+            <div id="play-unit-label" class="text-[11px] text-slate-400 mt-0.5">
+              陸上自衛隊・新隊員教育隊
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="play-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 border border-slate-600 text-slate-200">
+              候補生
+            </span>
+            <button type="button" id="btn-mute" onclick="toggleMute()"
+              class="w-9 h-9 rounded-full bg-slate-800/90 border border-slate-700 flex items-center justify-center text-sm text-amber-400 active:scale-95">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- 3フェーズ・12年進行バー -->
+        <div class="mt-2.5">
+          <div class="grid grid-cols-12 gap-1" id="year-progress-bars"></div>
+          <div class="flex justify-between text-[10px] text-slate-400 font-bold mt-1 px-0.5">
+            <span>基礎訓練期 (1-4年)</span>
+            <span>実戦部隊期 (5-8年)</span>
+            <span>幹部・選抜期 (9-12年)</span>
+          </div>
+        </div>
+
+        <!-- RUSH中バナー -->
+        <div id="rush-banner" class="hidden mt-2 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-600 via-red-600 to-amber-600 border border-amber-300 text-center shadow-lg">
+          <span class="text-xs font-black tracking-wider text-white drop-shadow">
+            🔥 極秘覚醒RUSH 突入中（継続率60%・赤/金/虹確率UP！） 🔥
+          </span>
+        </div>
+      </div>
+
+      <!-- スロット6リール盤面 -->
+      <div class="my-auto py-1">
+        <div id="slot-subtitle" class="text-center text-xs font-bold text-amber-300/90 mb-2">
+          タップして1年間の任務を遂行
+        </div>
+
+        <div class="grid grid-cols-3 gap-2" id="slot-grid">
+          <!-- JSで6リールを生成 -->
+        </div>
+      </div>
+
+      <!-- 下部：総合戦闘力・スピンボタン・同期順位 -->
+      <div class="grid grid-cols-3 items-center gap-2 pt-1 pb-2">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">総合戦闘力</div>
+          <div class="flex items-baseline justify-center gap-1 mt-0.5">
+            <span id="play-total-power" class="font-num text-2xl font-black text-white">30</span>
+            <span id="play-power-delta" class="font-num text-xs font-bold text-emerald-400"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center">
+          <button type="button" id="btn-spin" onclick="handleSpinButton()"
+            class="spin-orb w-24 h-24 rounded-full flex flex-col items-center justify-center text-white">
+            <span id="btn-spin-main" class="text-lg font-black leading-none tracking-wider">回す</span>
+            <span id="btn-spin-sub" class="text-[10px] font-bold text-amber-200 mt-1">SPIN</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">同期41,000人中</div>
+          <div class="mt-0.5">
+            <span id="play-current-rank" class="font-num text-lg font-black text-amber-400">41,000</span>
+            <span class="text-[10px] text-amber-300 font-bold">位</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- カットイン演出オーバーレイ -->
+      <div id="cutin-overlay" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden">
+        <div id="cutin-bar" class="w-[120%] py-4 bg-gradient-to-r from-red-900 via-red-600 to-amber-600 border-y-2 border-amber-300 shadow-2xl flex items-center justify-center gap-3 px-6">
+          <span class="text-3xl">🕵️‍♂️</span>
+          <span id="cutin-text" class="text-lg font-black text-white tracking-wider drop-shadow-md">
+            目が死んでいないな…
+          </span>
+        </div>
+      </div>
+
+      <!-- プチュン演出オーバーレイ -->
+      <div id="puchun-overlay" class="hidden">
+        <div id="puchun-text">覚醒復活！！</div>
+      </div>
+
+      <!-- RUSH突入・継続演出オーバーレイ -->
+      <div id="rush-overlay" class="hidden pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/65 backdrop-blur-[2px]">
+        <div id="rush-popup-box" class="text-center animate-pop px-6 py-5 rounded-3xl border-2 border-amber-300 bg-gradient-to-b from-amber-900/90 to-red-950/95 shadow-2xl">
+          <div id="rush-popup-sub" class="text-xs font-black text-amber-300 tracking-widest mb-1">
+            極秘覚醒RUSH 継続率60%
+          </div>
+          <div id="rush-popup-title" class="text-4xl font-black title-gold tracking-wider">
+            極秘覚醒RUSH
+          </div>
+          <div id="rush-popup-desc" class="text-xs font-bold text-white mt-2">
+            赤・金・虹の出現確率がアップ！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 節目演習・最終試験画面 ==================== -->
+    <section id="screen-exam" class="hidden flex-1 flex flex-col justify-between p-5">
+      <div class="text-center">
+        <div id="exam-year-tag" class="text-xs font-bold text-amber-400 tracking-widest">4年目・節目評価</div>
+        <h2 id="exam-title" class="text-2xl font-black text-white mt-1">自衛隊総合訓練演習</h2>
+        <p id="exam-subtitle" class="text-xs text-slate-400 mt-0.5">連隊内選抜・候補生</p>
+      </div>
+
+      <!-- 12年目の最終召集（コードネーム・階級発表） -->
+      <div id="exam-codename-box" class="hidden my-auto text-center py-8 bg-slate-900/80 border border-amber-500/40 rounded-2xl p-5">
+        <div class="text-xs font-bold text-amber-400 tracking-widest mb-2">極秘通達 // CODE NAME</div>
+        <div id="exam-codename-val" class="text-4xl font-black text-white tracking-widest my-3">？？？</div>
+        <div id="exam-codename-status" class="text-sm font-bold text-emerald-400">最終適性判定中...</div>
+      </div>
+
+      <!-- トーナメント進行リスト -->
+      <div id="exam-ladder" class="space-y-1.5 my-2"></div>
+
+      <!-- 結果バナー＆次へボタン -->
+      <div class="space-y-3">
+        <div id="exam-result-banner" class="hidden text-center bg-slate-900/95 border border-amber-500/50 rounded-2xl p-3.5 animate-pop">
+          <div id="exam-result-headline" class="text-xl font-black text-amber-300"></div>
+          <div id="exam-result-detail" class="text-xs text-slate-300 mt-1"></div>
+        </div>
+
+        <button type="button" id="btn-exam-next" onclick="proceedAfterExam()"
+          class="hidden w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-base shadow-lg border border-amber-300/40 active:scale-[0.98]">
+          次へ進む
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 部隊配属分岐イベント画面 ==================== -->
+    <section id="screen-branch" class="hidden flex-1 flex flex-col justify-between p-5">
+      <div class="text-center mt-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+          人事異動・極秘スカウト通知
+        </span>
+        <h2 id="branch-screen-title" class="text-2xl font-black text-white mt-2">部隊配属の選択</h2>
+        <div id="branch-scout-msg" class="mt-2 bg-slate-900/85 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 leading-relaxed"></div>
+      </div>
+
+      <div id="branch-choices" class="grid grid-cols-1 gap-3 my-auto"></div>
+
+      <div class="text-center text-[11px] text-slate-400">
+        ※選択した部隊によって今後の能力の伸びと昇進しやすさが変化します
+      </div>
+    </section>
+
+    <!-- ==================== 5. リザルト・極秘隊員レコードカード画面 ==================== -->
+    <section id="screen-result" class="hidden flex-1 flex flex-col justify-between p-4 overflow-y-auto">
+      <!-- エピローグ導入 -->
+      <div id="epilogue-stage" class="flex-1 flex flex-col justify-center items-center text-center p-4">
+        <div class="text-xs font-bold text-slate-400 tracking-widest mb-2">12年目・最終キャリア確定</div>
+        <div id="epilogue-rank-pill" class="inline-flex flex-col items-center px-4 py-2 rounded-2xl bg-slate-900/90 border border-amber-400/60 mb-4 shadow-lg">
+          <span id="epilogue-rank-name" class="text-xl font-black text-amber-300">1等陸佐</span>
+          <span id="epilogue-rank-order" class="text-xs font-bold text-emerald-400 mt-0.5">上から2番目の階級（全11階級中）</span>
+        </div>
+        <h2 id="epilogue-title" class="text-2xl font-black text-white leading-snug mb-3"></h2>
+        <p id="epilogue-desc" class="text-sm text-slate-300 leading-relaxed max-w-xs mb-8"></p>
+        <button type="button" onclick="revealRecordCard()"
+          class="w-full max-w-xs py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-base shadow-lg border border-amber-300/40 animate-pulse">
+          極秘隊員レコードを見る
+        </button>
+      </div>
+
+      <!-- 隊員レコードカード本体 -->
+      <div id="record-card-stage" class="hidden space-y-3 pb-4">
+        <div id="record-card-box" class="rounded-2xl p-4 bg-slate-900/95 border-2 border-slate-600 shadow-2xl relative overflow-hidden">
+          <!-- カードヘッダー -->
+          <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5">
+            <span class="text-[10px] font-black tracking-widest text-amber-400">JGSDF SECRET FILE // 別班になろう</span>
+            <span id="res-attempt-tag" class="text-[10px] font-bold bg-slate-800 px-2 py-0.5 rounded text-slate-300">1回目の人生</span>
+          </div>
+
+          <!-- 二つ名・隊員名・最終階級 -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="res-epithet" class="text-xl font-black text-amber-300 leading-tight">影の守護者</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span id="res-name" class="text-sm font-bold text-white">乃木 憂助</span>
+                <span id="res-specialty" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300">サイバー・暗号</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] text-slate-400">最終到達階級</div>
+              <div id="res-final-rank" class="text-base font-black text-emerald-400">1等陸佐</div>
+              <div id="res-rank-order" class="text-[10px] font-bold text-amber-300 mt-0.5">上から2番目の階級（全11階級中）</div>
+            </div>
+          </div>
+
+          <!-- 総合戦闘力＆最終順位 -->
+          <div class="grid grid-cols-2 gap-2 my-3 bg-black/40 rounded-xl p-2.5 border border-slate-800">
+            <div>
+              <div class="text-[10px] text-slate-400">最終総合戦闘力</div>
+              <div id="res-total-power" class="font-num text-2xl font-black text-white">265</div>
+            </div>
+            <div class="border-l border-slate-800 pl-3">
+              <div class="text-[10px] text-slate-400">同期 41,000人中</div>
+              <div class="font-num text-xl font-black text-amber-400">
+                <span id="res-final-standing">14,500</span><span class="text-xs ml-0.5">位</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 六角形レーダーチャート + 6能力数値 -->
+          <div class="grid grid-cols-12 items-center gap-2 my-2">
+            <div class="col-span-5 flex justify-center">
+              <canvas id="radar-canvas" width="140" height="140"></canvas>
+            </div>
+            <div class="col-span-7 grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs" id="res-stats-list">
+              <!-- JSで6能力を生成 -->
+            </div>
+          </div>
+
+          <!-- 4・8・12年目の戦績ログ -->
+          <div class="mt-2.5 pt-2.5 border-t border-slate-800 space-y-1 text-[11px]" id="res-exam-history">
+            <!-- JS生成 -->
+          </div>
+
+          <!-- 裏ステータス開示（素質設定・成長の型） -->
+          <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">潜在素質</span>
+              <span id="res-talent-dots" class="text-amber-400 tracking-tighter">★★★☆☆☆</span>
+              <span id="res-talent-label" class="font-bold text-amber-300">設定3</span>
+            </div>
+            <div>
+              <span class="text-slate-400">成長の型：</span>
+              <span id="res-growth-type" class="font-bold text-white">バランス型</span>
+            </div>
+          </div>
+
+          <!-- エピローグ一言 -->
+          <div id="res-epilogue-footer" class="mt-2 text-[11px] text-slate-400 italic text-center"></div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="shareToX()"
+            class="py-3 rounded-xl bg-black hover:bg-neutral-900 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1 active:scale-[0.98]">
+            <span class="text-sm">𝕏</span>
+            <span>シェア</span>
+          </button>
+          <button type="button" onclick="saveRecordImage()"
+            class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs flex items-center justify-center gap-1 active:scale-[0.98]">
+            <span>🖼️</span>
+            <span>画像を保存</span>
+          </button>
+          <button type="button" onclick="resetToTitle()"
+            class="py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-xs shadow-lg active:scale-[0.98]">
+            もう1回（<span id="next-attempt-num">2</span>回目）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== モーダル：確率と出典・全11階級一覧 ==================== -->
+    <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full max-h-[84dvh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="font-black text-base text-amber-300">📋 確率と出典・全11階級一覧</h3>
+          <button type="button" onclick="closeModal('modal-rules')" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div class="bg-amber-950/40 border border-amber-500/40 rounded-xl p-2.5">
+            <div class="font-black text-amber-300 mb-1">■ 「別班」選抜確率：約0.1%（約1,000人に1人）</div>
+            <p class="text-[11px] text-slate-200 leading-normal">
+              同期自衛官41,000人のうち、極秘諜報部隊「別班」に到達できるのは上位約41名（約0.1%）のみです。<br>
+              ・高素質（設定5〜6）の獲得（約5%）<br>
+              ・特殊作戦群・極秘工作班ルートの選択と極秘覚醒RUSH（継続率60%）の連鎖<br>
+              ・12年目終了時に<span class="text-amber-300 font-bold">極めて高い総合戦闘力</span>かつ<span class="text-amber-300 font-bold">最終演習・全関門完全突破</span>が必須条件となります。
+            </p>
+          </div>
+          <div>
+            <div class="font-bold text-white mb-1">■ 全11階級ランク（上から順）</div>
+            <ol class="space-y-0.5 text-[11px] bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+              <li class="text-amber-400 font-black">1番目：別班（特別任務班・最高位／約0.1%）</li>
+              <li class="text-emerald-300 font-bold">2番目：1等陸佐</li>
+              <li>3番目：2等陸佐</li>
+              <li>4番目：3等陸佐</li>
+              <li>5番目：1等陸尉</li>
+              <li>6番目：2等陸尉</li>
+              <li>7番目：3等陸尉</li>
+              <li>8番目：准陸尉・陸曹長</li>
+              <li>9番目：1等陸曹・2等陸曹</li>
+              <li>10番目：3等陸曹・陸士長</li>
+              <li class="text-slate-400">11番目：1等陸士・2等陸士</li>
+            </ol>
+          </div>
+          <div>
+            <div class="font-bold text-white mb-1">■ スロット出目と演出ロック仕様</div>
+            <ul class="space-y-0.5 text-[11px]">
+              <li><span class="text-slate-400 font-bold">灰：+0〜+1</span> / <span class="text-blue-400 font-bold">青：+2〜+3</span> / <span class="text-emerald-400 font-bold">緑：+4〜+5</span> / <span class="text-red-400 font-bold">赤：+6〜+8</span></li>
+              <li><span class="text-amber-400 font-bold">金：+9〜+12</span> / <span class="text-pink-400 font-bold">虹：+13〜+16</span></li>
+              <li class="text-amber-200/90 mt-1">※金・虹当選時は必ず最後に残り、スロー演出中はタップ連打による早止め・スキップがロックされます。</li>
+              <li class="text-pink-200/90">※虹の一部では、弱い出目で止まったあとに「プチュン」と暗転・フリーズしてから復活する演出が発生します。</li>
+            </ul>
+          </div>
+          <div class="text-[10px] text-slate-400 border-t border-slate-800 pt-2">
+            出典：陸上自衛隊の階級制度およびドラマ『VIVANT』作中設定をベースにゲーム用に再構成したシミュレーションです。
+          </div>
+        </div>
+        <div class="p-3 border-t border-slate-800">
+          <button type="button" onclick="closeModal('modal-rules')"
+            class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. マスターデータ定義
+    // ==========================================
+    const STAT_DEFS = [
+      { key: 'combat', label: '格闘', desc: '戦闘・体術' },
+      { key: 'shoot',  label: '射撃', desc: '精密・武器' },
+      { key: 'stealth',label: '潜入', desc: '隠密・変装' },
+      { key: 'intel',  label: '諜報', desc: '収集・語学' },
+      { key: 'mental', label: '精神', desc: '忍耐・耐性' },
+      { key: 'judge',  label: '判断', desc: '危機・指揮' }
+    ];
+
+    const SPECIALTIES = {
+      intel: [
+        { id: 'cyber', name: 'サイバー・暗号', bonus: [0, 0, 2, 4, 1, 3], favStat: 3 },
+        { id: 'lang',  name: '語学・潜入',     bonus: [0, 0, 4, 3, 2, 1], favStat: 2 },
+        { id: 'psych', name: '心理・尋問',     bonus: [0, 0, 2, 2, 4, 2], favStat: 4 },
+        { id: 'fin',   name: '財務・工作',     bonus: [0, 1, 2, 3, 1, 3], favStat: 5 }
+      ],
+      combat: [
+        { id: 'sniper', name: '狙撃・精密射撃', bonus: [1, 5, 1, 0, 2, 1], favStat: 1 },
+        { id: 'cqb',    name: '格闘・CQB',      bonus: [5, 2, 1, 0, 1, 1], favStat: 0 },
+        { id: 'demo',   name: '爆破・工作',     bonus: [2, 2, 2, 0, 1, 3], favStat: 5 },
+        { id: 'recon',  name: '偵察・サバイバル', bonus: [2, 1, 3, 1, 2, 1], favStat: 2 }
+      ]
+    };
+
+    const RANDOM_NAMES = [
+      '乃木 憂助', '黒須 駿', '櫻井 里美', '野崎 守', '別府 丈一郎',
+      '新庄 浩太郎', '高田 明敏', '東 智子', '西山 誠司', '北条 隼人',
+      '鷹見 蓮', '霧島 蒼', '風間 徹', '如月 隼', '神代 健一'
+    ];
+
+    const CODENAMES = [
+      'テント', 'ヴィヴァン', 'ファルコン', 'シャドウ', 'ゼロ',
+      'クロウ', 'サイレント', 'イージス', 'ミラージュ', 'レイヴン'
+    ];
+
+    // 全11階級定義
+    const JSDF_RANKS_TOP_TO_BOTTOM = [
+      { order: 1,  minPower: 9999, name: '別班（特別任務班）', shortName: '別班（特別任務班）' },
+      { order: 2,  minPower: 345,  name: '1等陸佐',           shortName: '1等陸佐' },
+      { order: 3,  minPower: 315,  name: '2等陸佐',           shortName: '2等陸佐' },
+      { order: 4,  minPower: 285,  name: '3等陸佐',           shortName: '3等陸佐' },
+      { order: 5,  minPower: 255,  name: '1等陸尉',           shortName: '1等陸尉' },
+      { order: 6,  minPower: 225,  name: '2等陸尉',           shortName: '2等陸尉' },
+      { order: 7,  minPower: 195,  name: '3等陸尉',           shortName: '3等陸尉' },
+      { order: 8,  minPower: 165,  name: '准陸尉・陸曹長',     shortName: '准陸尉・陸曹長' },
+      { order: 9,  minPower: 130,  name: '1等陸曹・2等陸曹',   shortName: '1等陸曹・2等陸曹' },
+      { order: 10, minPower: 85,   name: '3等陸曹・陸士長',     shortName: '3等陸曹・陸士長' },
+      { order: 11, minPower: 0,    name: '1等陸士・2等陸士',   shortName: '1等陸士・2等陸士' }
+    ];
+
+    const CUTIN_LINES = [
+      '目が死んでいないな…',
+      'こいつ、ただの自衛官じゃないぞ…',
+      '極秘任務の適性ありと見た',
+      '並外れた危機察知能力だ…',
+      '奴の経歴、何か裏があるな…'
+    ];
+
+    const GROWTH_TYPES = [
+      { name: 'バランス型', mult: (y) => 1.0 },
+      { name: '早熟型',     mult: (y) => (y <= 5 ? 1.18 : 0.88) },
+      { name: '大器晩成型', mult: (y) => (y >= 8 ? 1.22 : 0.86) },
+      { name: '覚醒型',     mult: (y) => (y === 4 || y === 8 || y === 12 ? 1.32 : 0.92) }
+    ];
+
+    // ==========================================
+    // 2. Web Audio API 効果音エンジン
+    // ==========================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {
+        audioCtx = null;
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function sfxSpinStart() {
+      playTone(320, 'triangle', 0.08, 0.12, 0);
+      playTone(480, 'triangle', 0.10, 0.12, 0.06);
+    }
+
+    function sfxReelStop(val) {
+      if (val >= DISP_RAINBOW_MIN) {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          playTone(f, 'triangle', 0.25, 0.15, i * 0.05);
+        });
+      } else if (val >= DISP_GOLD_MIN) {
+        [587.33, 880, 1174.66].forEach((f, i) => {
+          playTone(f, 'sine', 0.2, 0.14, i * 0.05);
+        });
+      } else if (val >= 6) {
+        playTone(660, 'triangle', 0.12, 0.12, 0);
+      } else {
+        playTone(420, 'sine', 0.07, 0.1, 0);
+      }
+    }
+
+    function sfxRushFanfare() {
+      const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+      notes.forEach((f, i) => {
+        playTone(f, 'sawtooth', 0.22, 0.12, i * 0.06);
+      });
+    }
+
+    function sfxHeartbeatTick(step) {
+      playTone(110 + step * 18, 'sine', 0.11, 0.16, 0);
+      playTone(440 + step * 55, 'triangle', 0.07, 0.08, 0.02);
+    }
+
+    function sfxPuchun() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1800, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.12);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    function sfxRevive() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.exponentialRampToValueAtTime(2400, now + 0.35);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.42);
+    }
+
+    function sfxExamStep(win) {
+      if (win) {
+        playTone(523.25, 'triangle', 0.09, 0.1, 0);
+        playTone(659.25, 'triangle', 0.12, 0.1, 0.05);
+      } else {
+        playTone(220, 'sawtooth', 0.25, 0.14, 0);
+        playTone(185, 'sawtooth', 0.3, 0.14, 0.1);
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    // ==========================================
+    // 3. ゲーム状態管理 & ローカルストレージ
+    // ==========================================
+    let selectedBranch = 'intel';
+    let selectedSpecialtyId = 'cyber';
+    let gameState = {};
+    let memoryRecords = null;
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem('beppan_slot_records');
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        if (memoryRecords) return { ...memoryRecords };
+      }
+      return { plays: 0, bestRank: null, beppanCount: 0 };
+    }
+
+    function saveRecords(rec) {
+      memoryRecords = { ...rec };
+      try {
+        localStorage.setItem('beppan_slot_records', JSON.stringify(rec));
+      } catch (e) {}
+    }
+
+    function updateTitleStatsUI() {
+      const rec = loadRecords();
+      document.getElementById('stat-plays').textContent = `${rec.plays}回`;
+      document.getElementById('stat-best-rank').textContent = rec.bestRank ? `${rec.bestRank.toLocaleString()}位` : '---位';
+      document.getElementById('stat-beppan-count').textContent = `${rec.beppanCount}回`;
+      document.getElementById('title-attempt-badge').textContent = `${rec.plays + 1}回目の人生`;
+    }
+
+    // ==========================================
+    // 4. タイトル画面の選択ロジック
+    // ==========================================
+    function selectBranch(branch) {
+      selectedBranch = branch;
+      const btnIntel = document.getElementById('btn-branch-intel');
+      const btnCombat = document.getElementById('btn-branch-combat');
+
+      if (branch === 'intel') {
+        btnIntel.className = 'branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-blue-600 border-blue-400 text-white shadow-lg shadow-blue-900/40';
+        btnCombat.className = 'branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-slate-800 border-slate-700 text-slate-300';
+      } else {
+        btnCombat.className = 'branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-red-600 border-red-400 text-white shadow-lg shadow-red-900/40';
+        btnIntel.className = 'branch-btn py-2.5 px-3 rounded-xl font-bold text-sm border transition bg-slate-800 border-slate-700 text-slate-300';
+      }
+
+      selectedSpecialtyId = SPECIALTIES[branch][0].id;
+      renderSpecialtyButtons();
+    }
+
+    function renderSpecialtyButtons() {
+      const container = document.getElementById('specialty-grid');
+      const list = SPECIALTIES[selectedBranch];
+      container.innerHTML = list.map(sp => {
+        const active = sp.id === selectedSpecialtyId;
+        const cls = active
+          ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-inner'
+          : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:border-slate-600';
+        return `
+          <button type="button" onclick="selectSpecialty('${sp.id}')"
+            class="py-2 px-2.5 rounded-xl text-xs font-bold border transition text-center ${cls}">
+            ${sp.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSpecialty(id) {
+      selectedSpecialtyId = id;
+      renderSpecialtyButtons();
+    }
+
+    // ==========================================
+    // 5. ゲーム開始・育成フェーズ初期化
+    // ==========================================
+    function startGame() {
+      initAudio();
+      sfxSpinStart();
+
+      const inputName = document.getElementById('input-name').value.trim();
+      const playerName = inputName || RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+
+      const specObj = SPECIALTIES[selectedBranch].find(s => s.id === selectedSpecialtyId);
+      const initialStats = STAT_DEFS.map((_, idx) => {
+        const base = 4 + Math.floor(Math.random() * 4);
+        return base + specObj.bonus[idx];
+      });
+
+      const favStatIdx = Math.random() < 0.7 ? specObj.favStat : Math.floor(Math.random() * 6);
+      const talentSetting = rollTalentSetting();
+      const growthType = GROWTH_TYPES[Math.floor(Math.random() * GROWTH_TYPES.length)];
+
+      const rec = loadRecords();
+
+      gameState = {
+        attemptNum: rec.plays + 1,
+        name: playerName,
+        branch: selectedBranch,
+        specialty: specObj.name,
+        year: 1,
+        stats: initialStats,
+        dispStats: [...initialStats],
+        dispGains: [0, 0, 0, 0, 0, 0],
+        puchunIdx: -1,
+        favStatIdx: favStatIdx,
+        talentSetting: talentSetting,
+        growthType: growthType,
+        unitName: '陸上自衛隊・新隊員教育隊',
+        statusBadge: '候補生',
+        growthBoost: 0,
+        promoBonus: 0,
+        inRush: false,
+        rushStreak: 0,
+        examResults: [],
+        isBeppan: false,
+        spinning: false,
+        skipLocked: false,
+        spinResults: [0, 0, 0, 0, 0, 0],
+        reelStopped: [true, true, true, true, true, true],
+        spinTimers: []
+      };
+
+      showScreen('screen-play');
+      renderPlayScreen(true);
+    }
+
+    function rollTalentSetting() {
+      // 設定6を約1.5%、設定5を約3.5%に絞り、全体で別班到達率約0.1%（約1,000人に1人）に調整
+      const r = Math.random();
+      if (r < 0.32) return 1;
+      if (r < 0.62) return 2;
+      if (r < 0.84) return 3;
+      if (r < 0.95) return 4;
+      if (r < 0.985) return 5;
+      return 6;
+    }
+
+    function getRankInfo(val) {
+      if (val >= 85) return { letter: 'S', cls: 'rank-S' };
+      if (val >= 70) return { letter: 'A', cls: 'rank-A' };
+      if (val >= 55) return { letter: 'B', cls: 'rank-B' };
+      if (val >= 42) return { letter: 'C', cls: 'rank-C' };
+      if (val >= 28) return { letter: 'D', cls: 'rank-D' };
+      if (val >= 15) return { letter: 'E', cls: 'rank-E' };
+      if (val >= 8)  return { letter: 'F', cls: 'rank-F' };
+      return { letter: 'G', cls: 'rank-G' };
+    }
+
+    function getJsdfRankObj(totalPower, promoBonus = 0, isBeppan = false) {
+      if (isBeppan) {
+        return JSDF_RANKS_TOP_TO_BOTTOM[0];
+      }
+      const effective = totalPower + promoBonus;
+      for (let i = 1; i < JSDF_RANKS_TOP_TO_BOTTOM.length; i++) {
+        if (effective >= JSDF_RANKS_TOP_TO_BOTTOM[i].minPower) {
+          return JSDF_RANKS_TOP_TO_BOTTOM[i];
+        }
+      }
+      return JSDF_RANKS_TOP_TO_BOTTOM[JSDF_RANKS_TOP_TO_BOTTOM.length - 1];
+    }
+
+    function getJsdfRankName(totalPower, promoBonus = 0, isBeppan = false) {
+      return getJsdfRankObj(totalPower, promoBonus, isBeppan).name;
+    }
+
+    function calculateStanding(totalPower, year) {
+      // 41,000人中の順位シミュレーション（上位約41名が別班枠）
+      const expectedAvg = 42 + (year - 1) * 19.5;
+      const diff = totalPower - expectedAvg;
+      const z = diff / (14 + year * 2.8);
+      const percentile = 1 / (1 + Math.exp(z * 1.65));
+      let rank = Math.round(41000 * percentile);
+      rank = Math.max(42, Math.min(41000, rank));
+      return rank;
+    }
+
+    function renderPlayScreen(isInitial = false, deltaSum = 0) {
+      const appFrame = document.getElementById('app-frame');
+      if (gameState.inRush) {
+        appFrame.classList.add('rush-active-bg');
+        document.getElementById('rush-banner').classList.remove('hidden');
+      } else {
+        appFrame.classList.remove('rush-active-bg');
+        document.getElementById('rush-banner').classList.add('hidden');
+      }
+
+      const totalPower = gameState.stats.reduce((a, b) => a + b, 0);
+      const rankName = getJsdfRankName(totalPower, gameState.promoBonus, gameState.isBeppan);
+
+      document.getElementById('play-year-label').textContent = `${gameState.year}年目`;
+      document.getElementById('play-rank-badge').textContent = rankName;
+      document.getElementById('play-unit-label').textContent = gameState.unitName;
+      document.getElementById('play-status-badge').textContent = gameState.statusBadge;
+
+      // 12年進行バー
+      const barsEl = document.getElementById('year-progress-bars');
+      barsEl.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const y = i + 1;
+        let color = 'bg-slate-800';
+        if (y < gameState.year) {
+          color = y <= 4 ? 'bg-emerald-500' : (y <= 8 ? 'bg-blue-500' : 'bg-amber-500');
+        } else if (y === gameState.year) {
+          color = 'bg-white animate-pulse';
+        }
+        return `<div class="h-1.5 rounded-full ${color}"></div>`;
+      }).join('');
+
+      document.getElementById('play-total-power').textContent = sumDisplayStats();
+      const deltaEl = document.getElementById('play-power-delta');
+      deltaEl.textContent = deltaSum > 0 ? `+${deltaSum}` : '';
+
+      const standing = calculateStanding(totalPower, gameState.year);
+      document.getElementById('play-current-rank').textContent = standing.toLocaleString();
+
+      // 6リール描画
+      const slotGrid = document.getElementById('slot-grid');
+      slotGrid.innerHTML = STAT_DEFS.map((st, idx) => {
+        const val = gameState.dispStats[idx];
+        const rInfo = getRankInfo(val);
+        const isFav = idx === gameState.favStatIdx;
+        const gain = gameState.dispGains[idx];
+
+        let cellText = '?';
+        let rarityCls = 'rarity-gray';
+        if (!isInitial) {
+          cellText = `+${gain}`;
+          rarityCls = getRarityClass(gain);
+        }
+
+        return `
+          <div id="reel-card-${idx}" onclick="stopSingleReel(${idx})"
+            class="reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28 cursor-pointer ${rarityCls}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-black text-white">${st.label}</span>
+                ${isFav ? '<span class="text-[9px] px-1 py-0.2 rounded bg-amber-500 text-black font-black">得意</span>' : ''}
+              </div>
+              <div class="font-num text-xs font-black">
+                <span class="${rInfo.cls}">${rInfo.letter}</span>
+                <span class="text-white ml-0.5">${val}</span>
+              </div>
+            </div>
+
+            <div class="my-auto text-center">
+              <span id="reel-val-${idx}" class="font-num text-3xl font-black tracking-tight">
+                ${cellText}
+              </span>
+            </div>
+
+            <div class="text-[9px] text-center opacity-70 font-bold">
+              ${st.desc}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const btnSpin = document.getElementById('btn-spin');
+      btnSpin.disabled = false;
+      document.getElementById('btn-spin-main').textContent = '回す';
+      document.getElementById('btn-spin-sub').textContent = 'SPIN';
+      document.getElementById('slot-subtitle').textContent = gameState.inRush
+        ? `極秘覚醒RUSH ${gameState.rushStreak}年目！任務を遂行せよ`
+        : `タップして${gameState.year}年目の任務を遂行`;
+    }
+
+    function getRarityClass(gain) {
+      if (gain >= DISP_RAINBOW_MIN) return 'rarity-rainbow';
+      if (gain >= DISP_GOLD_MIN) return 'rarity-gold';
+      if (gain >= 6) return 'rarity-red';
+      if (gain >= 4) return 'rarity-green';
+      if (gain >= 2) return 'rarity-blue';
+      return 'rarity-gray';
+    }
+
+    // ==========================================
+    // 演出用の表示値変換
+    // ==========================================
+    const DISP_GOLD_MIN = 9;
+    const DISP_RAINBOW_MIN = 13;
+
+    const DISPLAY_GAIN_TABLE = [
+      0, 1,                    // 灰 (0-1)
+      2, 3,                    // 青 (2-3)
+      4, 5,                    // 緑 (4-5)
+      6, 7, 8,                 // 赤 (6-8)
+      9, 10, 11, 12,           // 金 (9-12)
+      13, 14, 15, 16, 16, 16   // 虹 (13-18)
+    ];
+
+    const PUCHUN_RATE = 0.35;
+
+    function toDisplayGain(internalGain) {
+      const g = Math.max(0, Math.min(DISPLAY_GAIN_TABLE.length - 1, internalGain));
+      return DISPLAY_GAIN_TABLE[g];
+    }
+
+    function isHighRarity(dispGain) {
+      return dispGain >= DISP_GOLD_MIN;
+    }
+
+    function sumDisplayStats() {
+      return gameState.dispStats.reduce((a, b) => a + b, 0);
+    }
+
+    // ==========================================
+    // 6. スロット回転・停止・金/虹スロー演出・RUSH抽選ロジック
+    // ==========================================
+    function handleSpinButton() {
+      if (gameState.skipLocked) return;
+
+      if (gameState.spinning) {
+        for (let i = 0; i < 6; i++) {
+          if (!gameState.reelStopped[i] && !isHighRarity(gameState.dispGains[i])) {
+            stopSingleReel(i, gameState.pendingRushTrigger);
+          }
+        }
+        return;
+      }
+      startYearSpin();
+    }
+
+    function startYearSpin() {
+      initAudio();
+      sfxSpinStart();
+
+      gameState.spinning = true;
+      gameState.skipLocked = false;
+      gameState.reelStopped = [false, false, false, false, false, false];
+
+      const gains = STAT_DEFS.map((_, idx) => rollStatGain(idx));
+      gameState.spinResults = gains;
+
+      const dispGains = gains.map(g => toDisplayGain(g));
+      gameState.dispGains = dispGains;
+
+      const normalIndices = [];
+      const highIndices = [];
+      dispGains.forEach((d, idx) => {
+        if (isHighRarity(d)) highIndices.push(idx);
+        else normalIndices.push(idx);
+      });
+
+      gameState.puchunIdx = -1;
+      const rainbowIndices = highIndices.filter(i => dispGains[i] >= DISP_RAINBOW_MIN);
+      if (rainbowIndices.length > 0 && Math.random() < PUCHUN_RATE) {
+        gameState.puchunIdx = rainbowIndices[Math.floor(Math.random() * rainbowIndices.length)];
+      }
+
+      highIndices.sort((a, b) => {
+        const pa = a === gameState.puchunIdx ? 1 : 0;
+        const pb = b === gameState.puchunIdx ? 1 : 0;
+        if (pa !== pb) return pa - pb;
+        return dispGains[a] - dispGains[b];
+      });
+
+      const maxGain = Math.max(...gains);
+      const willTriggerRush = !gameState.inRush && checkRushEntry(maxGain);
+      gameState.pendingRushTrigger = willTriggerRush;
+
+      const hasHighRarity = highIndices.length > 0;
+      const showCutin = hasHighRarity;
+
+      if (hasHighRarity) {
+        document.getElementById('slot-subtitle').textContent = '⚡ 高反応検知…！最終リールに注目！';
+      } else {
+        document.getElementById('slot-subtitle').textContent = `${gameState.year}年目の任務遂行中…（タップで早止め）`;
+      }
+
+      if (showCutin) {
+        triggerCutinAnimation();
+      }
+
+      const intervals = [];
+      for (let i = 0; i < 6; i++) {
+        const card = document.getElementById(`reel-card-${i}`);
+        const valEl = document.getElementById(`reel-val-${i}`);
+        card.className = 'reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28 cursor-pointer rarity-gray spinning';
+
+        const animInterval = setInterval(() => {
+          if (gameState.reelStopped[i]) {
+            clearInterval(animInterval);
+            return;
+          }
+          const fake = Math.floor(Math.random() * 14);
+          valEl.textContent = `+${fake}`;
+          card.className = `reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28 cursor-pointer spinning ${getRarityClass(fake)}`;
+        }, 55);
+        intervals[i] = animInterval;
+        gameState.spinTimers.push(animInterval);
+      }
+
+      const baseDelay = showCutin ? 820 : 300;
+
+      normalIndices.forEach((reelIdx, order) => {
+        const stopDelay = baseDelay + order * 150;
+        const t = setTimeout(() => {
+          stopSingleReel(reelIdx, gameState.pendingRushTrigger);
+        }, stopDelay);
+        gameState.spinTimers.push(t);
+      });
+
+      if (highIndices.length > 0) {
+        const normalFinishTime = baseDelay + normalIndices.length * 150 + 180;
+
+        const lockTimer = setTimeout(() => {
+          gameState.skipLocked = true;
+          const btnSpin = document.getElementById('btn-spin');
+          btnSpin.disabled = true;
+          document.getElementById('btn-spin-main').textContent = 'LOCK';
+          document.getElementById('btn-spin-sub').textContent = '確定演出中';
+          document.getElementById('slot-subtitle').textContent = '🔥 極限覚醒中…スキップ不可！ 🔥';
+        }, Math.max(0, normalFinishTime - 120));
+        gameState.spinTimers.push(lockTimer);
+
+        let startAt = normalFinishTime;
+        highIndices.forEach((reelIdx) => {
+          const isPuchun = reelIdx === gameState.puchunIdx;
+          const tSlow = setTimeout(() => {
+            if (isPuchun) {
+              runPuchunStop(reelIdx, intervals[reelIdx]);
+            } else {
+              runSlowDramaticStop(reelIdx, intervals[reelIdx]);
+            }
+          }, startAt);
+          gameState.spinTimers.push(tSlow);
+          startAt += isPuchun ? PUCHUN_TOTAL_MS + 70 : 1550;
+        });
+      }
+    }
+
+    function runSlowDramaticStop(idx, fastInterval) {
+      if (gameState.reelStopped[idx]) return;
+      clearInterval(fastInterval);
+
+      const card = document.getElementById(`reel-card-${idx}`);
+      const valEl = document.getElementById(`reel-val-${idx}`);
+      const finalDisp = gameState.dispGains[idx];
+
+      const slowSequence = finalDisp >= DISP_RAINBOW_MIN
+        ? [6, 8, 10, 11, 12, finalDisp]
+        : [4, 5, 6, 8, finalDisp];
+
+      const stepDelays = [0, 220, 480, 780, 1120, 1480];
+
+      slowSequence.forEach((dispVal, sIdx) => {
+        const isLast = sIdx === slowSequence.length - 1;
+        const stTimer = setTimeout(() => {
+          if (gameState.reelStopped[idx]) return;
+          if (!isLast) {
+            sfxHeartbeatTick(sIdx);
+            valEl.textContent = `+${dispVal}`;
+            card.className = `reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28 reel-slow-dramatic ${getRarityClass(dispVal)}`;
+          } else {
+            stopSingleReel(idx, gameState.pendingRushTrigger, true);
+          }
+        }, stepDelays[sIdx]);
+        gameState.spinTimers.push(stTimer);
+      });
+    }
+
+    const PUCHUN_TOTAL_MS = 3350;
+
+    function runPuchunStop(idx, fastInterval) {
+      if (gameState.reelStopped[idx]) return;
+      clearInterval(fastInterval);
+
+      const card = document.getElementById(`reel-card-${idx}`);
+      const valEl = document.getElementById(`reel-val-${idx}`);
+      const overlay = document.getElementById('puchun-overlay');
+      const baseCls = 'reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28';
+
+      const schedule = (fn, ms) => {
+        const t = setTimeout(() => {
+          if (gameState.reelStopped[idx]) return;
+          fn();
+        }, ms);
+        gameState.spinTimers.push(t);
+      };
+
+      const weakSeq = [5, 3, 2, 1];
+      weakSeq.forEach((v, i) => {
+        schedule(() => {
+          playTone(300 - i * 40, 'sine', 0.06, 0.08, 0);
+          valEl.textContent = `+${v}`;
+          card.className = `${baseCls} ${getRarityClass(v)}`;
+        }, i * 260);
+      });
+
+      schedule(() => {
+        sfxReelStop(1);
+        valEl.textContent = '+1';
+        card.className = `${baseCls} rarity-gray reel-frozen`;
+        document.getElementById('slot-subtitle').textContent = '……';
+      }, 1050);
+
+      schedule(() => {
+        sfxPuchun();
+        overlay.classList.remove('hidden', 'revive');
+      }, 1750);
+
+      schedule(() => {
+        sfxRevive();
+        void overlay.offsetWidth;
+        overlay.classList.add('revive');
+        valEl.textContent = `+${gameState.dispGains[idx]}`;
+        card.className = `${baseCls} reel-slow-dramatic rarity-rainbow`;
+        document.getElementById('slot-subtitle').textContent = '🌈 覚醒復活！！ 🌈';
+      }, 2800);
+
+      schedule(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('revive');
+        stopSingleReel(idx, gameState.pendingRushTrigger, true);
+      }, PUCHUN_TOTAL_MS);
+    }
+
+    function rollStatGain(statIdx) {
+      const isFav = statIdx === gameState.favStatIdx;
+      const settingFactor = (gameState.talentSetting - 1) * 0.25;
+      const branchFactor = gameState.growthBoost * 0.65;
+      const favFactor = isFav ? 0.5 : 0;
+      const bonus = settingFactor + branchFactor + favFactor;
+
+      const r = Math.random() * 100;
+      let rawGain = 0;
+
+      if (gameState.inRush) {
+        const rainbowProb = 2.5 + settingFactor * 1.4 + branchFactor * 0.8;
+        const goldProb    = rainbowProb + 12.0 + bonus * 2.2;
+        const redProb     = goldProb + 22.0 + bonus * 1.5;
+        const greenProb   = redProb + 28.0;
+
+        if (r < rainbowProb) {
+          rawGain = 13 + Math.floor(Math.random() * 4);
+        } else if (r < goldProb) {
+          rawGain = 9 + Math.floor(Math.random() * 4);
+        } else if (r < redProb) {
+          rawGain = 6 + Math.floor(Math.random() * 3);
+        } else if (r < greenProb) {
+          rawGain = 4 + Math.floor(Math.random() * 2);
+        } else if (r < 92) {
+          rawGain = 2 + Math.floor(Math.random() * 2);
+        } else {
+          rawGain = 1;
+        }
+      } else {
+        const rainbowProb = 0.20 + settingFactor * 0.18 + branchFactor * 0.12;
+        const goldProb    = rainbowProb + 1.50 + bonus * 0.65;
+        const redProb     = goldProb + 7.00 + bonus * 1.30;
+        const greenProb   = redProb + 21.0 + bonus * 0.8;
+
+        if (r < rainbowProb) {
+          rawGain = 13 + Math.floor(Math.random() * 4);
+        } else if (r < goldProb) {
+          rawGain = 9 + Math.floor(Math.random() * 4);
+        } else if (r < redProb) {
+          rawGain = 6 + Math.floor(Math.random() * 3);
+        } else if (r < greenProb) {
+          rawGain = 4 + Math.floor(Math.random() * 2);
+        } else if (r < 66) {
+          rawGain = 2 + Math.floor(Math.random() * 2);
+        } else {
+          rawGain = Math.floor(Math.random() * 2);
+        }
+      }
+
+      const mult = gameState.growthType.mult(gameState.year);
+      let finalGain = Math.round(rawGain * mult);
+      if (isFav && finalGain > 0 && Math.random() < 0.22) finalGain += 1;
+      return Math.max(0, Math.min(16, finalGain));
+    }
+
+    function checkRushEntry(maxGain) {
+      if (gameState.year >= 12) return false;
+
+      let chance = 0.022 + (gameState.talentSetting - 1) * 0.0025 + (gameState.growthBoost * 0.006);
+
+      if (maxGain >= 13) {
+        chance += 0.35;
+      } else if (maxGain >= 9) {
+        chance += 0.14;
+      } else if (maxGain >= 6) {
+        chance += 0.025;
+      }
+
+      return Math.random() < chance;
+    }
+
+    function triggerCutinAnimation() {
+      const overlay = document.getElementById('cutin-overlay');
+      const textEl = document.getElementById('cutin-text');
+      textEl.textContent = CUTIN_LINES[Math.floor(Math.random() * CUTIN_LINES.length)];
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 1350);
+    }
+
+    function stopSingleReel(idx, willTriggerRush = false, fromSlowDrama = false) {
+      if (!gameState.spinning || gameState.reelStopped[idx]) return;
+      if (isHighRarity(gameState.dispGains[idx]) && !fromSlowDrama) return;
+
+      gameState.reelStopped[idx] = true;
+
+      const gain = gameState.spinResults[idx];
+      const dispGain = gameState.dispGains[idx];
+      sfxReelStop(dispGain);
+
+      gameState.stats[idx] = Math.min(100, gameState.stats[idx] + gain);
+      gameState.dispStats[idx] = Math.min(100, gameState.dispStats[idx] + dispGain);
+
+      const card = document.getElementById(`reel-card-${idx}`);
+      const valEl = document.getElementById(`reel-val-${idx}`);
+      card.className = `reel-box rounded-xl border-2 p-2.5 flex flex-col justify-between h-28 ${getRarityClass(dispGain)}`;
+      valEl.textContent = `+${dispGain}`;
+
+      const rInfo = getRankInfo(gameState.dispStats[idx]);
+      const headerNumEl = card.querySelector('.font-num');
+      if (headerNumEl) {
+        headerNumEl.innerHTML = `<span class="${rInfo.cls}">${rInfo.letter}</span> <span class="text-white ml-0.5">${gameState.dispStats[idx]}</span>`;
+      }
+
+      if (gameState.reelStopped.every(Boolean)) {
+        finishYearTurn(gameState.pendingRushTrigger);
+      }
+    }
+
+    function finishYearTurn(willTriggerRush) {
+      gameState.spinTimers.forEach(t => {
+        clearInterval(t);
+        clearTimeout(t);
+      });
+      gameState.spinTimers = [];
+      gameState.spinning = false;
+      gameState.skipLocked = false;
+      document.getElementById('puchun-overlay').classList.add('hidden');
+
+      const deltaSum = gameState.dispGains.reduce((a, b) => a + b, 0);
+      gameState.lastDispDelta = deltaSum;
+      const totalPower = gameState.stats.reduce((a, b) => a + b, 0);
+
+      document.getElementById('play-total-power').textContent = sumDisplayStats();
+      document.getElementById('play-power-delta').textContent = `+${deltaSum}`;
+      document.getElementById('play-current-rank').textContent = calculateStanding(totalPower, gameState.year).toLocaleString();
+      document.getElementById('play-rank-badge').textContent = getJsdfRankName(totalPower, gameState.promoBonus);
+
+      updatePositionStatus(totalPower);
+
+      let rushEvent = null;
+
+      if (gameState.inRush) {
+        if (gameState.year < 12 && Math.random() < 0.60) {
+          gameState.rushStreak++;
+          rushEvent = 'continue';
+        } else {
+          gameState.inRush = false;
+          rushEvent = 'end';
+        }
+      } else if (willTriggerRush) {
+        gameState.inRush = true;
+        gameState.rushStreak = 1;
+        rushEvent = 'enter';
+      }
+
+      const btnSpin = document.getElementById('btn-spin');
+      btnSpin.disabled = true;
+      document.getElementById('btn-spin-main').textContent = '回す';
+      document.getElementById('btn-spin-sub').textContent = 'SPIN';
+
+      const isMilestoneYear = (gameState.year === 4 || gameState.year === 8 || gameState.year === 12);
+
+      if (rushEvent === 'enter' || rushEvent === 'continue') {
+        sfxRushFanfare();
+        showRushOverlay(rushEvent, () => {
+          if (isMilestoneYear) {
+            document.getElementById('slot-subtitle').textContent = `📊 ${gameState.year}年目の能力確定！演習へ移行します…`;
+            setTimeout(() => {
+              advanceAfterYearTurn();
+            }, 1300);
+          } else {
+            advanceAfterYearTurn();
+          }
+        });
+      } else if (isMilestoneYear) {
+        document.getElementById('slot-subtitle').textContent = `📊 ${gameState.year}年目の能力確定！演習へ移行します…`;
+        setTimeout(() => {
+          advanceAfterYearTurn();
+        }, 1600);
+      } else if (gameState.dispGains.some(isHighRarity)) {
+        setTimeout(() => {
+          advanceAfterYearTurn();
+        }, 950);
+      } else {
+        advanceAfterYearTurn();
+      }
+    }
+
+    function updatePositionStatus(totalPower) {
+      const y = gameState.year;
+      if (y <= 4) {
+        if (totalPower >= 122) gameState.statusBadge = '選抜主力';
+        else if (totalPower >= 102) gameState.statusBadge = 'ベンチ入り';
+        else gameState.statusBadge = '訓練生';
+      } else if (y <= 8) {
+        if (totalPower >= 215) gameState.statusBadge = '精鋭選抜';
+        else if (totalPower >= 180) gameState.statusBadge = '実戦主力';
+        else gameState.statusBadge = '後方支援';
+      } else {
+        if (totalPower >= 325) gameState.statusBadge = '極秘候補';
+        else if (totalPower >= 270) gameState.statusBadge = '指揮官選抜';
+        else gameState.statusBadge = '一般幹部';
+      }
+      document.getElementById('play-status-badge').textContent = gameState.statusBadge;
+    }
+
+    function showRushOverlay(type, callback) {
+      const overlay = document.getElementById('rush-overlay');
+      const sub = document.getElementById('rush-popup-sub');
+      const title = document.getElementById('rush-popup-title');
+      const desc = document.getElementById('rush-popup-desc');
+
+      if (type === 'enter') {
+        sub.textContent = '極秘覚醒RUSH 1年目・継続率60%';
+        title.textContent = '極秘覚醒RUSH';
+        desc.textContent = '赤・金・虹の出現確率がアップ！';
+      } else {
+        sub.textContent = `極秘覚醒RUSH ${gameState.rushStreak}年目・継続率60%`;
+        title.textContent = 'RUSH継続！';
+        desc.textContent = '極限の覚醒状態が持続中！';
+      }
+
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        callback();
+      }, 1450);
+    }
+
+    function advanceAfterYearTurn() {
+      const y = gameState.year;
+      if (y === 4 || y === 8 || y === 12) {
+        startExamPhase(y);
+      } else {
+        gameState.year++;
+        renderPlayScreen(false, gameState.lastDispDelta || 0);
+      }
+    }
+
+    // ==========================================
+    // 7. 節目演習・最終試験（4年目・8年目・12年目／別班到達率 約0.1%調整）
+    // ==========================================
+    function startExamPhase(year) {
+      showScreen('screen-exam');
+      const totalPower = gameState.stats.reduce((a, b) => a + b, 0);
+
+      const codenameBox = document.getElementById('exam-codename-box');
+      const ladderEl = document.getElementById('exam-ladder');
+      const resultBanner = document.getElementById('exam-result-banner');
+      const nextBtn = document.getElementById('btn-exam-next');
+
+      codenameBox.classList.add('hidden');
+      ladderEl.classList.add('hidden');
+      resultBanner.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      let steps = [];
+      let baseThreshold = 0;
+
+      if (year === 4) {
+        document.getElementById('exam-year-tag').textContent = '4年目・節目演習';
+        document.getElementById('exam-title').textContent = '新隊員合同演習';
+        document.getElementById('exam-subtitle').textContent = `${gameState.unitName}・${gameState.statusBadge}`;
+        steps = [
+          '駐屯地内選抜 1回戦',
+          '駐屯地内選抜 決勝',
+          '師団対抗演習 1回戦',
+          '師団対抗演習 準決勝',
+          '師団対抗演習 決勝',
+          '全国総合演習 1回戦',
+          '全国総合演習 準決勝',
+          '全国総合演習 決勝'
+        ];
+        baseThreshold = 108;
+      } else if (year === 8) {
+        document.getElementById('exam-year-tag').textContent = '8年目・実戦選抜';
+        document.getElementById('exam-title').textContent = '方面隊対抗実戦演習';
+        document.getElementById('exam-subtitle').textContent = `${gameState.unitName}・${gameState.statusBadge}`;
+        steps = [
+          '第1回戦：市街地制圧演習',
+          '第2回戦：夜間隠密潜入戦',
+          '第3回戦：電子戦・暗号解読戦',
+          '第4回戦：人質救出強襲作戦',
+          '準決勝：対特殊部隊模擬戦',
+          '決勝：全国方面隊頂上決戦'
+        ];
+        baseThreshold = 190;
+      } else {
+        // 12年目：統合幕僚監部・極秘最終演習（全体で別班到達率 約0.1%＝約1,000回に1回に収束）
+        document.getElementById('exam-year-tag').textContent = '12年目・最終極秘召集';
+        document.getElementById('exam-title').textContent = '統合幕僚監部・極秘最終演習';
+        document.getElementById('exam-subtitle').textContent = '防衛省・地下極秘指令室';
+        steps = [
+          '第1関門：身辺抹消・心理耐性審査',
+          '第2関門：単独敵地潜入工作試験',
+          '第3関門：国際テロ組織壊滅作戦',
+          '最終関門：別班司令官・最終実戦査定'
+        ];
+        baseThreshold = 358;
+
+        // コードネーム通達演出（特殊作戦群ルート選択かつ総合戦闘力355以上の極少数のみ招集）
+        codenameBox.classList.remove('hidden');
+        const cnVal = document.getElementById('exam-codename-val');
+        const cnStatus = document.getElementById('exam-codename-status');
+        const eligible = totalPower >= 355 && gameState.growthBoost >= 2;
+        const assignedCode = CODENAMES[Math.floor(Math.random() * CODENAMES.length)];
+
+        let tick = 0;
+        const cnTimer = setInterval(() => {
+          tick++;
+          cnVal.textContent = CODENAMES[tick % CODENAMES.length];
+          playTone(500 + tick * 25, 'sine', 0.05, 0.08);
+          if (tick >= 12) {
+            clearInterval(cnTimer);
+            if (eligible) {
+              cnVal.textContent = `『${assignedCode}』`;
+              cnVal.className = 'text-4xl font-black text-amber-400 tracking-widest my-3';
+              cnStatus.textContent = '極秘招集令状を受領！最終演習へ進みます';
+              cnStatus.className = 'text-xs font-black text-emerald-400';
+              sfxRushFanfare();
+              setTimeout(() => {
+                codenameBox.classList.add('hidden');
+                runExamLadder(year, steps, totalPower, baseThreshold);
+              }, 1300);
+            } else {
+              cnVal.textContent = '招集なし';
+              cnVal.className = 'text-3xl font-black text-slate-400 tracking-widest my-3';
+              cnStatus.textContent = '別班候補の極秘基準に届かず、通常任期満了となりました';
+              cnStatus.className = 'text-xs font-bold text-slate-400';
+              gameState.examResults.push({ year: 12, label: '招集なし（通常任期満了）' });
+              setTimeout(() => {
+                showResultScreen();
+              }, 1500);
+            }
+          }
+        }, 70);
+        return;
+      }
+
+      runExamLadder(year, steps, totalPower, baseThreshold);
+    }
+
+    function runExamLadder(year, steps, totalPower, baseThreshold) {
+      const ladderEl = document.getElementById('exam-ladder');
+      ladderEl.classList.remove('hidden');
+
+      const reversed = [...steps].reverse();
+      ladderEl.innerHTML = reversed.map((label, revIdx) => {
+        const origIdx = steps.length - 1 - revIdx;
+        return `
+          <div id="exam-step-${origIdx}"
+            class="px-3.5 py-2 rounded-xl bg-slate-900/75 border border-slate-800 flex items-center justify-between text-xs font-bold text-slate-400 transition">
+            <span>${label}</span>
+            <span id="exam-badge-${origIdx}" class="text-[11px] font-black">---</span>
+          </div>
+        `;
+      }).join('');
+
+      let statusBonus = 0;
+      if (gameState.statusBadge === '選抜主力' || gameState.statusBadge === '精鋭選抜' || gameState.statusBadge === '極秘候補') {
+        statusBonus = 6;
+      } else if (gameState.statusBadge === '訓練生' || gameState.statusBadge === '後方支援') {
+        statusBonus = -8;
+      }
+
+      let clearedCount = 0;
+      const stepSpan = year === 12 ? 10 : (year === 8 ? 14 : 10);
+      for (let i = 0; i < steps.length; i++) {
+        const req = baseThreshold + i * stepSpan;
+        const luckRange = year === 12 ? 14 : 18;
+        const luck = (Math.random() - 0.50) * luckRange;
+        if (totalPower + statusBonus + luck >= req) {
+          clearedCount++;
+        } else {
+          break;
+        }
+      }
+
+      let currentStep = 0;
+      const stepInterval = setInterval(() => {
+        if (currentStep < clearedCount) {
+          const row = document.getElementById(`exam-step-${currentStep}`);
+          const badge = document.getElementById(`exam-badge-${currentStep}`);
+          row.className = 'px-3.5 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/60 flex items-center justify-between text-xs font-bold text-white';
+          badge.textContent = '突破';
+          badge.className = 'text-[11px] font-black text-emerald-400';
+          sfxExamStep(true);
+          currentStep++;
+        } else {
+          clearInterval(stepInterval);
+          finalizeExamResult(year, steps, clearedCount, totalPower);
+        }
+      }, 360);
+    }
+
+    function finalizeExamResult(year, steps, clearedCount, totalPower) {
+      const resultBanner = document.getElementById('exam-result-banner');
+      const headline = document.getElementById('exam-result-headline');
+      const detail = document.getElementById('exam-result-detail');
+      const nextBtn = document.getElementById('btn-exam-next');
+
+      const allCleared = clearedCount === steps.length;
+      let summaryLabel = '';
+
+      const totalMissions = clearedCount + (allCleared ? 0 : 1);
+      const successRate = clearedCount === 0
+        ? '.000'
+        : (clearedCount / totalMissions).toFixed(3).replace(/^0/, '');
+      const neutralizations = clearedCount * (1 + Math.floor(totalPower / 150)) + (allCleared ? 2 : 0);
+      const recordTag = `${totalMissions}任務 任務成功率${successRate} 撃破${neutralizations}`;
+
+      if (allCleared) {
+        sfxRushFanfare();
+        if (year === 12) {
+          gameState.isBeppan = true;
+          summaryLabel = `別班 正式任命！（${recordTag}）`;
+          headline.textContent = '🎖️ 最高位【別班】任命！';
+          detail.textContent = `全関門完全突破！${recordTag} ― 日本の闇を守る極秘諜報部隊の一員となった！`;
+        } else {
+          summaryLabel = `${steps[steps.length - 1]} 制覇！（${recordTag}）`;
+          headline.textContent = `🏆 ${steps[steps.length - 1]} 制覇！`;
+          detail.textContent = `${recordTag} ― 圧倒的な戦果で上層部から最高評価を獲得！`;
+          gameState.promoBonus += 12;
+        }
+      } else {
+        sfxExamStep(false);
+        const failRow = document.getElementById(`exam-step-${clearedCount}`);
+        const failBadge = document.getElementById(`exam-badge-${clearedCount}`);
+        if (failRow && failBadge) {
+          failRow.className = 'px-3.5 py-2 rounded-xl bg-red-950/70 border border-red-500/70 flex items-center justify-between text-xs font-bold text-white';
+          failBadge.textContent = '敗退';
+          failBadge.className = 'text-[11px] font-black text-red-400';
+        }
+        summaryLabel = `${steps[clearedCount]} 敗退（${recordTag}）`;
+        headline.textContent = `${steps[clearedCount]} 敗退`;
+        detail.textContent = `${recordTag}（突破：${clearedCount}/${steps.length}関門）`;
+        gameState.promoBonus += clearedCount * 2;
+      }
+
+      gameState.examResults.push({ year, label: summaryLabel });
+      resultBanner.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = year === 12 ? '最終キャリア・隊員レコードへ' : '次へ進む';
+    }
+
+    function proceedAfterExam() {
+      const y = gameState.year;
+      if (y === 4 || y === 8) {
+        showBranchSelection(y);
+      } else {
+        showResultScreen();
+      }
+    }
+
+    // ==========================================
+    // 8. 部隊配属分岐イベント（4年目・8年目終了時）
+    // ==========================================
+    function showBranchSelection(year) {
+      showScreen('screen-branch');
+      const totalPower = gameState.stats.reduce((a, b) => a + b, 0);
+      const standing = calculateStanding(totalPower, year);
+      const topPct = Math.max(1, Math.round((standing / 41000) * 100));
+
+      const titleEl = document.getElementById('branch-screen-title');
+      const msgEl = document.getElementById('branch-scout-msg');
+      const choicesEl = document.getElementById('branch-choices');
+
+      if (year === 4) {
+        titleEl.textContent = '5年目〜 部隊配属の選択';
+        const isHighRank = topPct <= 25;
+        msgEl.innerHTML = isHighRank
+          ? `<span class="text-amber-400 font-black">【同期の上位${topPct}%】</span> 情報保全隊の監察官から極秘スカウトが来た！<br>「君の適性を見込んだ。精鋭選抜コースへ来ないか？」`
+          : `4年間の基礎訓練を修了。今後のキャリアを左右する配属先を選択してください。`;
+
+        choicesEl.innerHTML = `
+          <button type="button" onclick="chooseCareerBranch(4, 'elite')"
+            class="text-left p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-amber-950/50 border-2 border-amber-500/70 hover:border-amber-400 transition shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-amber-300">情報保全隊・精鋭選抜コース</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500 text-black font-black">エリート</span>
+            </div>
+            <div class="mt-2 space-y-1 text-xs text-slate-200">
+              <div>・能力の伸び：<span class="text-amber-400 font-bold">赤・金・虹が出やすい</span></div>
+              <div>・昇進競争：<span class="text-red-400 font-bold">非常に激しい（実力主義）</span></div>
+            </div>
+          </button>
+
+          <button type="button" onclick="chooseCareerBranch(4, 'regular')"
+            class="text-left p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 hover:border-slate-500 transition shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-white">普通科連隊・現場叩き上げ</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">堅実ルート</span>
+            </div>
+            <div class="mt-2 space-y-1 text-xs text-slate-300">
+              <div>・能力の伸び：<span class="text-emerald-400 font-bold">安定・ふつう</span></div>
+              <div>・昇進競争：<span class="text-blue-400 font-bold">着実に階級が上がりやすい</span></div>
+            </div>
+          </button>
+        `;
+      } else {
+        titleEl.textContent = '9年目〜 最終段階の配属選択';
+        const isHighRank = topPct <= 20;
+        msgEl.innerHTML = isHighRank
+          ? `<span class="text-amber-400 font-black">【同期の上位${topPct}%】</span> 防衛省直轄・特殊作戦群から極秘招集がかかった！<br>「さらなる深淵へ踏み込む覚悟はあるか？」`
+          : `8年間の実戦経験を積んだ。最終4年間の勤務部隊を選択してください。`;
+
+        choicesEl.innerHTML = `
+          <button type="button" onclick="chooseCareerBranch(8, 'specops')"
+            class="text-left p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-red-950/60 border-2 border-red-500/80 hover:border-amber-400 transition shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-red-400">特殊作戦群・極秘工作班</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-red-600 text-white font-black">別班直結</span>
+            </div>
+            <div class="mt-2 space-y-1 text-xs text-slate-200">
+              <div>・能力の伸び：<span class="text-amber-400 font-bold">赤・金・虹が大幅にアップ</span></div>
+              <div>・リスク：<span class="text-red-400 font-bold">任務過酷・超難関</span></div>
+            </div>
+          </button>
+
+          <button type="button" onclick="chooseCareerBranch(8, 'central')"
+            class="text-left p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 hover:border-slate-500 transition shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-white">中央情報隊・分析官</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">参謀ルート</span>
+            </div>
+            <div class="mt-2 space-y-1 text-xs text-slate-300">
+              <div>・能力の伸び：<span class="text-emerald-400 font-bold">ふつう（安定成長）</span></div>
+              <div>・昇進競争：<span class="text-blue-400 font-bold">堅実に上級幹部へ昇進</span></div>
+            </div>
+          </button>
+        `;
+      }
+    }
+
+    function chooseCareerBranch(year, choice) {
+      sfxSpinStart();
+      if (year === 4) {
+        if (choice === 'elite') {
+          gameState.unitName = '情報保全隊・精鋭選抜コース';
+          gameState.growthBoost = 1;
+          gameState.promoBonus -= 4;
+        } else {
+          gameState.unitName = '第1普通科連隊・現場部隊';
+          gameState.growthBoost = 0;
+          gameState.promoBonus += 10;
+        }
+      } else {
+        if (choice === 'specops') {
+          gameState.unitName = '特殊作戦群・極秘工作班';
+          gameState.growthBoost = 2;
+          gameState.promoBonus -= 6;
+        } else {
+          gameState.unitName = '中央情報隊・戦略分析室';
+          gameState.growthBoost = 0;
+          gameState.promoBonus += 15;
+        }
+      }
+
+      gameState.year++;
+      showScreen('screen-play');
+      renderPlayScreen(false, 0);
+    }
+
+    // ==========================================
+    // 9. リザルト・極秘隊員レコードカード生成
+    // ==========================================
+    function showResultScreen() {
+      showScreen('screen-result');
+      document.getElementById('epilogue-stage').classList.remove('hidden');
+      document.getElementById('record-card-stage').classList.add('hidden');
+
+      const totalPower = gameState.stats.reduce((a, b) => a + b, 0);
+      const finalStanding = gameState.isBeppan
+        ? Math.max(1, Math.min(41, Math.round(calculateStanding(totalPower, 12) * 0.15)))
+        : Math.max(42, calculateStanding(totalPower, 12));
+
+      const rec = loadRecords();
+      rec.plays += 1;
+      if (!rec.bestRank || finalStanding < rec.bestRank) {
+        rec.bestRank = finalStanding;
+      }
+      if (gameState.isBeppan) {
+        rec.beppanCount += 1;
+      }
+      saveRecords(rec);
+
+      let epilogueTitle = '';
+      let epilogueDesc = '';
+      if (gameState.isBeppan) {
+        epilogueTitle = '極秘諜報部隊「別班」に任命された';
+        epilogueDesc = '戸籍と経歴を抹消し、表舞台から姿を消した。今も世界の闇で日本を守り続けている。';
+      } else if (totalPower >= 315) {
+        epilogueTitle = '防衛省の中枢で指揮を執った';
+        epilogueDesc = '上級幹部自衛官として国防の最前線を支え、多くの若手隊員から敬愛された。';
+      } else if (totalPower >= 230) {
+        epilogueTitle = '現場の要として部隊を率いた';
+        epilogueDesc = '数々の困難な任務を完遂し、定年退官後は大手警備会社の顧問として第二の人生を歩んだ。';
+      } else {
+        epilogueTitle = 'ここで自衛官の任期を終えた';
+        epilogueDesc = '培った規律と体力は今も健在。地域の防災リーダーとして頼りにされている。';
+      }
+
+      const rankObj = getJsdfRankObj(totalPower, gameState.promoBonus, gameState.isBeppan);
+      const rankOrderText = rankObj.order === 1
+        ? '上から1番目の階級（全11階級中・最高位）'
+        : `上から${rankObj.order}番目の階級（全11階級中）`;
+
+      document.getElementById('epilogue-rank-name').textContent = rankObj.name;
+      document.getElementById('epilogue-rank-order').textContent = rankOrderText;
+      document.getElementById('epilogue-title').textContent = epilogueTitle;
+      document.getElementById('epilogue-desc').textContent = epilogueDesc;
+
+      const epithet = generateEpithet(totalPower);
+
+      const cardBox = document.getElementById('record-card-box');
+      if (gameState.isBeppan) {
+        cardBox.classList.add('beppan-card-glow');
+      } else {
+        cardBox.classList.remove('beppan-card-glow');
+      }
+
+      document.getElementById('res-attempt-tag').textContent = `${gameState.attemptNum}回目の人生`;
+      document.getElementById('res-epithet').textContent = epithet;
+      document.getElementById('res-name').textContent = gameState.name;
+      document.getElementById('res-specialty').textContent = gameState.specialty;
+      document.getElementById('res-final-rank').textContent = rankObj.name;
+      document.getElementById('res-final-rank').className = gameState.isBeppan
+        ? 'text-base font-black text-amber-400 drop-shadow'
+        : 'text-sm font-black text-emerald-400';
+      document.getElementById('res-rank-order').textContent = rankOrderText;
+
+      document.getElementById('res-total-power').textContent = sumDisplayStats();
+      document.getElementById('res-final-standing').textContent = finalStanding.toLocaleString();
+
+      const statsListEl = document.getElementById('res-stats-list');
+      statsListEl.innerHTML = STAT_DEFS.map((st, idx) => {
+        const val = gameState.dispStats[idx];
+        const rInfo = getRankInfo(val);
+        return `
+          <div class="flex items-center justify-between bg-slate-950/70 px-2 py-1 rounded border border-slate-800/80">
+            <span class="text-slate-400 font-bold">${st.label}</span>
+            <span class="font-num font-black">
+              <span class="${rInfo.cls} mr-1">${rInfo.letter}</span>
+              <span class="text-white">${val}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const histEl = document.getElementById('res-exam-history');
+      histEl.innerHTML = gameState.examResults.map(ex => `
+        <div class="flex items-center justify-between">
+          <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${ex.year}年目</span>
+          <span class="text-slate-200 font-bold">${ex.label}</span>
+        </div>
+      `).join('');
+
+      const stars = '★'.repeat(gameState.talentSetting) + '☆'.repeat(6 - gameState.talentSetting);
+      document.getElementById('res-talent-dots').textContent = stars;
+      document.getElementById('res-talent-label').textContent = `設定${gameState.talentSetting}`;
+      document.getElementById('res-growth-type').textContent = gameState.growthType.name;
+      document.getElementById('res-epilogue-footer').textContent = `その後：${epilogueDesc}`;
+      document.getElementById('next-attempt-num').textContent = rec.plays + 1;
+
+      gameState.shareSummary = {
+        epithet,
+        finalRankLabel: rankObj.name,
+        rankOrderText,
+        totalPower: sumDisplayStats(),
+        finalStanding
+      };
+    }
+
+    function generateEpithet(totalPower) {
+      if (gameState.isBeppan) return '日本の闇を守る影の守護者';
+      const maxIdx = gameState.dispStats.indexOf(Math.max(...gameState.dispStats));
+      const topLabels = [
+        '不屈の近接戦闘マスター',
+        '一撃必中の精密スナイパー',
+        '気配を断つ潜入工作員',
+        'すべてを見通す情報参謀',
+        '鋼鉄のポーカーフェイス',
+        '冷徹なる危機管理指揮官'
+      ];
+      if (totalPower >= 320) return `孤高の${topLabels[maxIdx]}`;
+      if (totalPower >= 240) return topLabels[maxIdx];
+      return '不屈の現場叩き上げ';
+    }
+
+    function revealRecordCard() {
+      sfxRushFanfare();
+      document.getElementById('epilogue-stage').classList.add('hidden');
+      document.getElementById('record-card-stage').classList.remove('hidden');
+      drawRadarChart();
+    }
+
+    function drawRadarChart() {
+      const canvas = document.getElementById('radar-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = 52;
+
+      ctx.clearRect(0, 0, w, h);
+
+      [0.33, 0.66, 1.0].forEach(scale => {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 2;
+          const x = cx + Math.cos(angle) * radius * scale;
+          const y = cy + Math.sin(angle) * radius * scale;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      gameState.dispStats.forEach((val, i) => {
+        const norm = Math.min(1, Math.max(0.1, val / 85));
+        const angle = (Math.PI / 3) * i - Math.PI / 2;
+        const x = cx + Math.cos(angle) * radius * norm;
+        const y = cy + Math.sin(angle) * radius * norm;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+
+      if (gameState.isBeppan) {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.38)';
+        ctx.strokeStyle = '#fbbf24';
+      } else {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.strokeStyle = '#34d399';
+      }
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function shareToX() {
+      const s = gameState.shareSummary;
+      const text = `【別班になろう ― 極秘自衛官人生スロット ―】\n` +
+        `隊員「${gameState.name}」の12年間の結果は…\n` +
+        `階級：${s.finalRankLabel}（${s.rankOrderText}）\n` +
+        `称号：${s.epithet}\n` +
+        `総合戦闘力：${s.totalPower} ／ 同期41,000人中 ${s.finalStanding.toLocaleString()}位！\n` +
+        `#別班になろう #VIVANT`;
+      const url = encodeURIComponent(window.location.href);
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`, '_blank');
+    }
+
+    function saveRecordImage() {
+      const s = gameState.shareSummary;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 640;
+      exportCanvas.height = 820;
+      const ctx = exportCanvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 640, 820);
+      grad.addColorStop(0, gameState.isBeppan ? '#291d0a' : '#0f172a');
+      grad.addColorStop(1, '#070b14');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 640, 820);
+
+      ctx.strokeStyle = gameState.isBeppan ? '#fbbf24' : '#475569';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, 608, 788);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('JGSDF SECRET FILE // 別班になろう', 40, 56);
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${gameState.attemptNum}回目の人生`, 600, 56);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(s.epithet, 40, 110);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`${gameState.name}（${gameState.specialty}）`, 40, 150);
+
+      ctx.fillStyle = gameState.isBeppan ? '#fbbf24' : '#34d399';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`到達階級：${s.finalRankLabel}`, 40, 205);
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(s.rankOrderText, 40, 232);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(40, 255, 560, 85);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('最終総合戦闘力', 65, 283);
+      ctx.fillText('同期 41,000人中', 350, 283);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(`${s.totalPower}`, 65, 323);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`${s.finalStanding.toLocaleString()}位`, 350, 323);
+
+      STAT_DEFS.forEach((st, idx) => {
+        const val = gameState.dispStats[idx];
+        const rInfo = getRankInfo(val);
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = 40 + col * 285;
+        const y = 385 + row * 48;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x, y - 28, 270, 38);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(st.label, x + 15, y - 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${rInfo.letter}  ${val}`, x + 255, y - 3);
+        ctx.textAlign = 'left';
+      });
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('【演習・選抜戦績】', 40, 555);
+      gameState.examResults.forEach((ex, idx) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '15px sans-serif';
+        ctx.fillText(`・${ex.year}年目：${ex.label}`, 45, 585 + idx * 28);
+      });
+
+      const stars = '★'.repeat(gameState.talentSetting) + '☆'.repeat(6 - gameState.talentSetting);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(`潜在素質：${stars}（設定${gameState.talentSetting}）`, 40, 705);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`成長の型：${gameState.growthType.name}`, 40, 738);
+
+      const link = document.createElement('a');
+      link.download = `beppan_record_${gameState.attemptNum}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // ==========================================
+    // 10. 画面遷移・モーダル制御
+    // ==========================================
+    function showScreen(screenId) {
+      ['screen-title', 'screen-play', 'screen-exam', 'screen-branch', 'screen-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function resetToTitle() {
+      document.getElementById('puchun-overlay').classList.add('hidden');
+      document.getElementById('app-frame').classList.remove('rush-active-bg');
+      updateTitleStatsUI();
+      showScreen('screen-title');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      selectBranch('intel');
+      updateTitleStatsUI();
+    });
+  </script>
+</body>
+</html>
